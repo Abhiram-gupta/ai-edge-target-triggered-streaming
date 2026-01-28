@@ -16,7 +16,7 @@ The camera remains active at all times, but data is streamed to the cloud **only
 ---
 
 ## System Architecture
-
+```
 Camera (Drone / Webcam)
 ↓
 Edge AI Processing
@@ -27,7 +27,7 @@ Decision Engine
 ↓
 Conditional Cloud Streaming
 (Target Frames Only)
-
+```
 
 ---
 
@@ -99,8 +99,29 @@ This output shows:
 - Edge-side identity verification
 - Streaming starts only when target is detected
 - Frames selectively streamed to cloud
+## 📸 Demo Outputs
 
-✅  Version Information
+### 🎯 Target-Person Triggered Streaming
+![Target Streaming](dashboard/Output/output(target).png)
+
+This output demonstrates:
+- Target face successfully trained at the edge
+- Streaming starts **only when the target person is detected**
+- Frames are selectively streamed to the cloud
+- Streaming stops immediately when the target is lost
+
+---
+
+### 📱 Non-Target (Electronics) Event Handling
+![Electronics Events](dashboard/Output/output(electronics).png)
+
+This output demonstrates:
+- Edge-side detection of non-target objects (electronics)
+- Events are logged locally at the edge
+- **No cloud streaming occurs** for non-target entities
+- Unnecessary data is filtered before reaching the cloud
+
+### ✅  Version Information
 ```
 v1.0.0 — Stable Release
 Target-triggered cloud streaming
@@ -109,7 +130,7 @@ Edge-side identity verification
 
 Bandwidth-aware filtering
 ```
-✅ Future Work (v2.0)
+### ✅ Future Work (v2.0)
 ```
 Dashboard analytics (bandwidth statistics)
 
@@ -122,7 +143,7 @@ Visualization dashboard
 Multi-target support
 ```
 
-✅ Academic Relevance
+### ✅ Academic Relevance
 ```
 This project aligns with concepts in:
 
@@ -137,7 +158,7 @@ Bandwidth Optimization
 Distributed Systems
 ```
 
-👤 Author
+### 👤 Author
 Abhiram
 Undergraduate, Computer Science Engineering
 
