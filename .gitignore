@@ -1,0 +1,14 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Runtime generated data (edge + cloud)
+cloud/
+events/
+
+# Local assets / large files (not for repo)
+targets/
+yolov8n.pt
