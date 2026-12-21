@@ -54,8 +54,19 @@ function loadModels() {
   return models;
 }
 function loadObjects() {
-  if (!objects) objects = cocoSsd.load({
-    base:"lite_mobilenet_v2", modelUrl:"/models/coco/model.json"
+  if (!objects) objects = new Promise((resolve,reject) => {
+    const frame = document.createElement("iframe");
+    frame.hidden = true;
+    frame.src = "/objects.html";
+    frame.onload = async () => {
+      try {
+        await frame.contentWindow.loadObjectModel();
+        resolve({detect:(canvas,limit,threshold) =>
+          frame.contentWindow.detectObjects(canvas,limit,threshold)});
+      } catch (error) { frame.remove(); reject(error); }
+    };
+    frame.onerror = () => { frame.remove(); reject(new Error("Could not load electronics model.")); };
+    document.body.append(frame);
   }).catch(error => { objects = null; throw error; });
   return objects;
 }
