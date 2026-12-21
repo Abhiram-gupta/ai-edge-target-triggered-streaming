@@ -1,5 +1,25 @@
 # AI-Powered Edge Filtering for Target-Triggered Cloud Streaming
 
+## Browser demo
+
+The website in `public/` runs camera processing on the visitor's device.
+Upload a consenting person's reference photo, select electronics detection,
+and start the camera. Events stay in memory for the current session.
+The optional preview recorder downloads a video to the device and includes
+everyone visible in the preview.
+
+The browser demo uses face-api.js and TensorFlow.js COCO-SSD. The Python
+demo below uses YOLOv8 and SFace, so detection results can differ.
+Model files and library licenses are included under `public/`.
+
+For Vercel, import this repository with the default root directory. The
+included `vercel.json` serves `public/` as a static site. Camera access
+requires HTTPS or localhost.
+
+For the local Python console, see [DEMO.md](DEMO.md).
+
+For the current webcam and event dashboard demo, see [DEMO.md](DEMO.md).
+
 ##  Overview
 This project demonstrates an **Edge AI system** that intelligently controls **when video data is streamed to the cloud**.  
 Unlike traditional surveillance or drone systems that continuously upload video, this system activates cloud streaming **only when a designated target person is detected**, thereby reducing unnecessary data transmission.

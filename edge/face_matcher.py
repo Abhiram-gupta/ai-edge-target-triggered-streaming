@@ -1,92 +1,58 @@
+"""Compare a single detected face with a reference image using SFace."""
+
 import cv2
-import os
 import numpy as np
+from deepface import DeepFace
 
 
 class FaceMatcher:
-    def __init__(
-        self,
-        target_image_path,
-        threshold=60,
-        min_frames=20,
-        max_frames=60,
-        decision_ratio=0.7
-    ):
-        if not os.path.exists(target_image_path):
-            raise FileNotFoundError("Target image not found")
-
+    def __init__(self, target_image_path, threshold=0.7):
         self.threshold = threshold
-        self.min_frames = min_frames
-        self.max_frames = max_frames
-        self.decision_ratio = decision_ratio
+        self.detectors = [
+            cv2.CascadeClassifier(cv2.data.haarcascades + name)
+            for name in ("haarcascade_frontalface_alt.xml", "haarcascade_frontalface_alt2.xml")
+        ]
+        image = cv2.imread(str(target_image_path))
+        if image is None:
+            raise ValueError(f"Cannot read target image: {target_image_path}")
+        self.target_embedding = self._embedding(image)
+        if self.target_embedding is None:
+            raise ValueError("Target image must contain exactly one detectable face")
 
-        # Counters
-        self.total_frames = 0
-        self.match_frames = 0
-        self.no_match_frames = 0
-
-        self.face_cascade = cv2.CascadeClassifier(
-            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+    def _embedding(self, image):
+        if image.size == 0:
+            return None
+        gray = cv2.equalizeHist(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY))
+        faces = []
+        for detector in self.detectors:
+            faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=4,
+                                             minSize=(30, 30))
+            if len(faces):
+                break
+        if len(faces) != 1:
+            return None
+        x, y, w, h = (int(value) for value in faces[0])
+        height, width = image.shape[:2]
+        crop = image[max(0, y):min(height, y + h), max(0, x):min(width, x + w)]
+        if crop.size == 0:
+            return None
+        result = DeepFace.represent(
+            img_path=crop, model_name="SFace", detector_backend="skip",
+            enforce_detection=False
         )
+        vector = np.asarray(result[0]["embedding"], dtype=np.float32)
+        norm = np.linalg.norm(vector)
+        return vector / norm if norm > 0 else None
 
-        img = cv2.imread(target_image_path)
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-
-        faces = self.face_cascade.detectMultiScale(gray, 1.3, 5)
-        if len(faces) == 0:
-            raise ValueError("No face found in target image")
-
-        (x, y, w, h) = faces[0]
-        face_roi = gray[y:y+h, x:x+w]
-
-        self.recognizer = cv2.face.LBPHFaceRecognizer_create()
-        self.recognizer.train([face_roi], np.array([0]))
-
-        print("✅ Target face trained successfully")
-
-    def reset(self):
-        self.total_frames = 0
-        self.match_frames = 0
-        self.no_match_frames = 0
+    def similarity(self, person_crop):
+        """Return cosine similarity, or None when a single face is unavailable."""
+        embedding = self._embedding(person_crop)
+        if embedding is None:
+            return None
+        return float(np.dot(self.target_embedding, embedding))
 
     def check(self, frame):
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = self.face_cascade.detectMultiScale(gray, 1.3, 5)
-
-        if len(faces) == 0:
-            return "WAIT"
-
-        self.total_frames += 1
-
-        matched = False
-        for (x, y, w, h) in faces:
-            face_roi = gray[y:y+h, x:x+w]
-            _, confidence = self.recognizer.predict(face_roi)
-
-            if confidence < self.threshold:
-                matched = True
-                break
-
-        if matched:
-            self.match_frames += 1
-        else:
-            self.no_match_frames += 1
-
-        # --- Decision logic ---
-        if self.total_frames >= self.min_frames:
-            match_ratio = self.match_frames / self.total_frames
-            no_match_ratio = self.no_match_frames / self.total_frames
-
-            if match_ratio >= self.decision_ratio:
-                self.reset()
-                return "MATCH_CONFIRMED"
-
-            if no_match_ratio >= self.decision_ratio:
-                self.reset()
-                return "MATCH_REJECTED"
-
-        if self.total_frames >= self.max_frames:
-            self.reset()
+        score = self.similarity(frame)
+        if score is None:
             return "INCONCLUSIVE"
-
-        return "WAIT"
+        return "MATCH_CONFIRMED" if score >= self.threshold else "MATCH_REJECTED"

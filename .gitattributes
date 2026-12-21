@@ -1,0 +1,3 @@
+public/models/** -text
+public/models/*shard* binary
+public/models/**/*shard* binary

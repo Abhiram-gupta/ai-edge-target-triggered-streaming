@@ -8,6 +8,15 @@ __pycache__/
 # Runtime generated data (edge + cloud)
 cloud/
 events/
+instance/web/
+.tools/
+.deploy/
+.vercel/
+instance/
+edge/cloud_storage/
+edge/logs/
+*.db
+yolov8*.pt
 
 # Local assets / large files (not for repo)
 targets/
