@@ -33,7 +33,7 @@ function controls() {
 function referencePreview() {
   const ref = references.find(r => r.id === $("target").value);
   $("reference-image").hidden = !ref;
-  $("ref-placeholder").hidden = !!ref;
+  $("ref-placeholder").toggleAttribute("hidden", !!ref);
   if (ref) $("reference-image").src = ref.url;
   controls();
 }
@@ -122,7 +122,7 @@ function paint() {
   }
   requestAnimationFrame(paint);
 }
-async function infer(id, electronics) {
+async function infer(id, objectModel) {
   while (running && id === generation) {
     const started = performance.now();
     if (video.readyState >= 2) {
@@ -149,8 +149,8 @@ async function infer(id, electronics) {
           saveEvent("target",1-match.distance,match.box);
         }
       } else { samples = []; previousBox = null; }
-      if (electronics) {
-        const predictions = await objects.detect(work,20,0.5);
+      if (objectModel) {
+        const predictions = await objectModel.detect(work,20,0.5);
         if (!running || id !== generation) return;
         const allowed = new Set(["cell phone","laptop","tv","keyboard","mouse","remote"]);
         for (const p of predictions.filter(p => allowed.has(p.class))) {
@@ -223,12 +223,12 @@ $("start").onclick = async () => {
     cameras().catch(()=>{});
     const electronics = $("electronics").checked;
     await loadModels();
-    if (electronics) await loadObjects();
+    const objectModel = electronics ? await loadObjects() : null;
     const ref = references.find(r => r.id === $("target").value);
     descriptor = await getDescriptor(ref.url);
     if (!running || id !== generation) return;
     notice(""); controls(); requestAnimationFrame(paint);
-    infer(id,electronics).catch(error => { stop(); notice(error.message); });
+    infer(id,objectModel).catch(error => { stop(); notice(error.message); });
   } catch (error) { stop(); notice(error.message); }
 };
 $("stop").onclick = () => { stop(); notice(""); };
