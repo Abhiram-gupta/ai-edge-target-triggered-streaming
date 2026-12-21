@@ -8,6 +8,7 @@ let stream = null, running = false, generation = 0, models = null, objects = nul
 let descriptor = null, detections = [], samples = [], previousBox = null;
 let lastDetection = 0;
 let recorder = null, recordCanvas = null, recordingFrame = 0;
+let checking = false;
 let events = [], savedAt = new Map();
 
 function notice(message = "") {
@@ -16,7 +17,8 @@ function notice(message = "") {
 }
 function controls() {
   for (const id of ["target","upload-button","file","electronics","camera"]) $(id).disabled = running;
-  $("start").disabled = running || !$("target").value;
+  $("start").disabled = running || checking || !$("target").value;
+  $("check-models").disabled = running || checking;
   $("stop").disabled = !running;
   $("record").disabled = !running || !video.videoWidth || !window.MediaRecorder ||
     !HTMLCanvasElement.prototype.captureStream;
@@ -182,6 +184,19 @@ $("file").onchange = () => {
   $("file").value = ""; referencePreview();
 };
 $("target").onchange = referencePreview;
+$("check-models").onclick = async () => {
+  checking = true; controls(); notice("Checking browser models…");
+  try {
+    await loadModels(); const model = await loadObjects();
+    const test = document.createElement("canvas");
+    test.width = 320; test.height = 240;
+    test.getContext("2d").fillRect(0,0,320,240);
+    await faceapi.detectAllFaces(test,options()).withFaceLandmarks(true).withFaceDescriptors();
+    await model.detect(test,1,0.5);
+    notice("Face and electronics models are ready.");
+  } catch (error) { notice("Model check failed. " + error.message); }
+  finally { checking = false; controls(); }
+};
 $("start").onclick = async () => {
   notice("Loading models and requesting camera access…");
   running = true; const id = ++generation; controls();

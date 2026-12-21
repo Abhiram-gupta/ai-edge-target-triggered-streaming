@@ -45,6 +45,8 @@ select{width:100%;background:#101722;color:var(--text);border:1px solid #344357;
 .actions{gap:9px;padding:19px 21px}button{border-radius:9px;padding:10px 12px;font-weight:650;border:1px solid transparent}
 .primary{background:var(--accent);color:#07241f;flex:1}.primary:hover:not(:disabled){background:#76e5d3}
 .secondary{background:#202c3b;color:var(--text);border-color:#354457}
+.model-check{padding:0 21px 19px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.model-check button{font-size:12px;padding:6px 9px}
 .monitor{display:grid;gap:20px}.badge,.count{margin-left:auto;color:var(--muted);background:#192332}
 .badge.live{color:var(--accent);border-color:#27625a;background:var(--soft)}
 .viewport{margin:18px 20px 0;aspect-ratio:16/9;min-height:210px;max-height:490px;border-radius:11px;overflow:hidden;display:grid;place-items:center;position:relative;border:1px solid #263448;background-color:#0b121d;background-image:linear-gradient(#182331 1px,transparent 1px),linear-gradient(90deg,#182331 1px,transparent 1px);background-size:28px 28px}
